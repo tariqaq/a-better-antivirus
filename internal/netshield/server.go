@@ -21,14 +21,16 @@ type Server struct {
 	Handle func(ctx context.Context, m []byte, tcp bool) []byte
 	Logf   func(format string, a ...any)
 
-	mu      sync.Mutex
-	udp     net.PacketConn
-	tcp     net.Listener
-	at      netip.AddrPort
-	ctx     context.Context
-	cancel  context.CancelFunc
-	conns   sync.WaitGroup
-	running bool
+	mu       sync.Mutex
+	udp      net.PacketConn
+	tcp      net.Listener
+	at       netip.AddrPort
+	ctx      context.Context
+	cancel   context.CancelFunc
+	conns    sync.WaitGroup
+	tcpMu    sync.Mutex
+	tcpConns map[net.Conn]struct{}
+	running  bool
 }
 
 // maxInFlight is how many questions are worked on at once; more wait.
@@ -57,6 +59,9 @@ func (s *Server) Start() error {
 		s.Logf("netshield: no DNS over TCP (%v); UDP only", err)
 	}
 	s.udp, s.tcp, s.at, s.running = pc, l, at, true
+	s.tcpMu.Lock()
+	s.tcpConns = map[net.Conn]struct{}{}
+	s.tcpMu.Unlock()
 	s.ctx, s.cancel = context.WithCancel(context.Background())
 	sem := make(chan struct{}, maxInFlight)
 	go s.serveUDP(s.ctx, pc, sem)
@@ -97,6 +102,11 @@ func (s *Server) Stop() {
 		s.tcp.Close()
 	}
 	s.mu.Unlock()
+	s.tcpMu.Lock()
+	for c := range s.tcpConns {
+		c.Close()
+	}
+	s.tcpMu.Unlock()
 	done := make(chan struct{})
 	go func() { s.conns.Wait(); close(done) }()
 	select {
@@ -150,9 +160,28 @@ func (s *Server) serveTCP(ctx context.Context, l net.Listener, sem chan struct{}
 			time.Sleep(20 * time.Millisecond)
 			continue
 		}
+		select {
+		case sem <- struct{}{}:
+		default:
+			c.Close()
+			continue
+		}
+		s.tcpMu.Lock()
+		if s.tcpConns != nil {
+			s.tcpConns[c] = struct{}{}
+		}
+		s.tcpMu.Unlock()
 		s.conns.Add(1)
 		go func() {
-			defer func() { c.Close(); s.conns.Done(); recover() }()
+			defer func() {
+				s.tcpMu.Lock()
+				delete(s.tcpConns, c)
+				s.tcpMu.Unlock()
+				c.Close()
+				<-sem
+				s.conns.Done()
+				recover()
+			}()
 			for i := 0; i < 32; i++ {
 				c.SetDeadline(time.Now().Add(10 * time.Second))
 				var n [2]byte
@@ -163,7 +192,7 @@ func (s *Server) serveTCP(ctx context.Context, l net.Listener, sem chan struct{}
 				if _, err := io.ReadFull(c, m); err != nil {
 					return
 				}
-				resp := s.handleTCP(ctx, m, sem)
+				resp := s.handleTCP(ctx, m)
 				if resp == nil {
 					return
 				}
@@ -175,16 +204,12 @@ func (s *Server) serveTCP(ctx context.Context, l net.Listener, sem chan struct{}
 	}
 }
 
-// handleTCP answers one question that came over TCP, holding a slot while
-// it does (given back however Handle ends, a panic included).
-func (s *Server) handleTCP(ctx context.Context, m []byte, sem chan struct{}) (resp []byte) {
-	select {
-	case sem <- struct{}{}:
-	case <-ctx.Done():
+// handleTCP answers one question that came over TCP, recovering from panics.
+func (s *Server) handleTCP(ctx context.Context, m []byte) (resp []byte) {
+	if ctx.Err() != nil {
 		return nil
 	}
 	defer func() {
-		<-sem
 		if recover() != nil {
 			resp = nil
 		}

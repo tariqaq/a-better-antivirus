@@ -318,10 +318,19 @@ func (e *Engine) touchable(pid uint32, image string) bool {
 	if pid == 0 || pid == 4 || pid == e.SelfPID {
 		return false
 	}
+	return !e.ProtectedProcess(image)
+}
+
+// ProtectedProcess reports whether image is an OS-critical process ABA must
+// never suspend or kill.
+func (e *Engine) ProtectedProcess(image string) bool {
 	e.mu.Lock()
 	cls := e.classifier
 	e.mu.Unlock()
-	return cls == nil || !cls.ProtectedProcess(image)
+	if cls == nil {
+		cls = &classify.Classifier{Env: classify.DefaultEnv()}
+	}
+	return cls.ProtectedProcess(image)
 }
 
 // NoteEvasion records that pid did something only an attempt to dodge

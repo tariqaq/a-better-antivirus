@@ -2,11 +2,14 @@ package evtlog
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
 
+	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc/eventlog"
 )
 
@@ -113,5 +116,47 @@ func TestSubscribeApplicationLog(t *testing.T) {
 		case <-ctx.Done():
 			t.Fatal("event not delivered")
 		}
+	}
+}
+
+func TestRunIdleDoesNotFail(t *testing.T) {
+	sub, err := Subscribe("Application", "*[System[EventID=999999]]", "")
+	if err != nil {
+		t.Skip("cannot subscribe to Application log:", err)
+	}
+	defer sub.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
+	defer cancel()
+
+	err = sub.Run(ctx, func(string) {})
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("idle Run returned %v, want context.DeadlineExceeded", err)
+	}
+}
+
+func TestRunErrorDoesNotLeakGoroutine(t *testing.T) {
+	sig, err := windows.CreateEvent(nil, 1, 1, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer windows.CloseHandle(sig)
+
+	runtime.GC()
+	before := runtime.NumGoroutine()
+
+	s := &Subscription{signal: sig, sub: 0}
+	for i := 0; i < 50; i++ {
+		if err := s.Run(context.Background(), func(string) {}); err == nil {
+			t.Fatal("expected error from invalid subscription handle")
+		}
+	}
+
+	runtime.Gosched()
+	time.Sleep(20 * time.Millisecond)
+	runtime.GC()
+	after := runtime.NumGoroutine()
+	if after-before >= 10 {
+		t.Fatalf("goroutine leak: before=%d after=%d (+%d)", before, after, after-before)
 	}
 }

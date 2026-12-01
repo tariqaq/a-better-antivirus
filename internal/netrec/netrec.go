@@ -326,7 +326,9 @@ func (r *Record) add(p *proc) {
 }
 
 // trim forgets exited processes, longest gone first, until at most n are
-// left, and remembers that what happened before then may be gone.
+// left, and remembers that what happened before then may be gone. If dropped
+// ETW stop events leave more than n un-exited entries, the stalest ones are
+// evicted as a fallback so r.procs stays bounded.
 func (r *Record) trim(n int) {
 	var gone []*proc
 	for _, list := range r.procs {
@@ -342,6 +344,19 @@ func (r *Record) trim(n int) {
 			break
 		}
 		r.forget(p)
+	}
+	if r.nprocs > n {
+		var live []*proc
+		for _, list := range r.procs {
+			live = append(live, list...)
+		}
+		sort.Slice(live, func(i, j int) bool { return live[i].last.Before(live[j].last) })
+		for _, p := range live {
+			if r.nprocs <= n {
+				break
+			}
+			r.forget(p)
+		}
 	}
 }
 
@@ -375,6 +390,8 @@ func (r *Record) Prune() {
 	for _, list := range r.procs {
 		for _, p := range list {
 			if (!p.exit.IsZero() || p.start.IsZero()) && now.Sub(p.last) > keepExited {
+				old = append(old, p)
+			} else if p.exit.IsZero() && now.Sub(p.last) > 24*time.Hour {
 				old = append(old, p)
 			}
 		}

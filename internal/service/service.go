@@ -392,6 +392,16 @@ func (s *server) once(key string, every time.Duration) bool {
 	if t, ok := s.said[key]; ok && time.Since(t) < every {
 		return false
 	}
+	if len(s.said) > 4096 {
+		for k, t := range s.said {
+			if time.Since(t) > 24*time.Hour {
+				delete(s.said, k)
+			}
+		}
+		if len(s.said) >= 4096 {
+			s.said = map[string]time.Time{}
+		}
+	}
 	s.said[key] = time.Now()
 	return true
 }
@@ -549,7 +559,7 @@ func (s *server) SuspendMore(root uint32, already []uint32) []uint32 {
 	}
 	return procinfo.SuspendTreeExcept(root, skip, func(pid uint32) bool {
 		img, err := procinfo.ImagePath(pid)
-		return err == nil && !s.IsSelf(img) && !s.Elevated(pid)
+		return err == nil && !s.IsSelf(img) && !s.Elevated(pid) && (s.eng == nil || !s.eng.ProtectedProcess(img))
 	})
 }
 

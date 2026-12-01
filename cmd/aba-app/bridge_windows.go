@@ -131,6 +131,11 @@ func (p *API) Act(kind, id, arg string) appapi.Result {
 	if p.a.selftest {
 		return appapi.Result{OK: false, Message: "not during the self-test"}
 	}
+	if title, text, need := needsNativeConfirm(kind, id, arg); need {
+		if !confirmAction(findOwnWindow(windowClass), title, text) {
+			return appapi.Result{OK: false, Message: "cancelled"}
+		}
+	}
 	res := actor.Act(kind, id, arg)
 	if res.Private != nil {
 		// A secret (a bait wallet's key, the ntfy topic, the canary tokens'

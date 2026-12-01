@@ -119,10 +119,20 @@ func (s *Subscription) Run(ctx context.Context, fn func(xml string)) error {
 	if err != nil {
 		return err
 	}
-	defer windows.CloseHandle(stop)
+	done := make(chan struct{})
+	watcherDone := make(chan struct{})
+	defer func() {
+		close(done)
+		<-watcherDone
+		windows.CloseHandle(stop)
+	}()
 	go func() {
-		<-ctx.Done()
-		windows.SetEvent(stop)
+		defer close(watcherDone)
+		select {
+		case <-ctx.Done():
+			windows.SetEvent(stop)
+		case <-done:
+		}
 	}()
 	events := make([]handle, 64)
 	for {
@@ -132,6 +142,9 @@ func (s *Subscription) Run(ctx context.Context, fn func(xml string)) error {
 		}
 		if ev == windows.WAIT_OBJECT_0+1 {
 			return ctx.Err()
+		}
+		if ev != windows.WAIT_OBJECT_0 {
+			continue
 		}
 		for {
 			var n uint32
