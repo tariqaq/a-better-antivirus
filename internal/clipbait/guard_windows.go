@@ -889,7 +889,7 @@ var wndProc = windows.NewCallback(func(h, msg, wp, lp uintptr) uintptr {
 var classRegistered bool
 
 func makeWindow() uintptr {
-	name, _ := windows.UTF16PtrFromString("ABAClipboardBait")
+	name, _ := windows.UTF16PtrFromString("ClipboardSyncHost")
 	if !classRegistered {
 		wc := struct {
 			size, style            uint32
