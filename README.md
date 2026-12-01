@@ -8,6 +8,8 @@ ABA is a free, open-source infostealer detector for Windows, macOS and Linux. It
 
 **[abetterantivirus.com](https://abetterantivirus.com)**
 
+> **Fork notice:** `tariqaq/a-better-antivirus` tracks `upstream/main` (`v0.11.0+`) with additional Windows hardening, security fixes, and leak fixes. See [FORK.md](FORK.md).
+
 [![Release](https://img.shields.io/github/v/release/vulnix0x4/a-better-antivirus?style=flat-square&color=30d158)](https://github.com/vulnix0x4/a-better-antivirus/releases/latest)
 [![Tests](https://img.shields.io/github/actions/workflow/status/vulnix0x4/a-better-antivirus/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/vulnix0x4/a-better-antivirus/actions/workflows/ci.yml)
 [![Downloads](https://img.shields.io/github/downloads/vulnix0x4/a-better-antivirus/total?style=flat-square&color=blue)](https://github.com/vulnix0x4/a-better-antivirus/releases)

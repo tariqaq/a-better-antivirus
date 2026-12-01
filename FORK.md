@@ -1,6 +1,6 @@
 # Fork Notes (`tariqaq/a-better-antivirus`)
 
-This repository tracks [`vulnix0x4/a-better-antivirus`](https://github.com/vulnix0x4/a-better-antivirus) (`upstream/main`, currently synced through `8622781` / `v0.11.0`) and carries additional Windows hardening, security fixes, and reliability patches built locally from source.
+This repository tracks [`vulnix0x4/a-better-antivirus`](https://github.com/vulnix0x4/a-better-antivirus) (`upstream/main`, currently synced through `d0d5564` / `v0.11.0+`) and carries additional Windows hardening, security fixes, and reliability patches built locally from source.
 
 ## Patches Carried in This Fork
 
@@ -24,6 +24,7 @@ This repository tracks [`vulnix0x4/a-better-antivirus`](https://github.com/vulni
 go vet ./...
 go test ./...
 go build -o dist\aba.exe ./cmd/aba
+Copy-Item internal\minertrap\miner-pools.txt dist\miner-pools.txt
 ```
 
 Install or update the local service from an Administrator PowerShell prompt while keeping existing settings:
