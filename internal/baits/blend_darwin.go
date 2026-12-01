@@ -19,6 +19,9 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+func safeStat(path string) (os.FileInfo, error) { return os.Stat(path) }
+func isReparseErr(error) bool                   { return false }
+
 // SetTripwire checks that the bait is an ordinary file: watching it is the
 // service's list.
 func SetTripwire(path string) error {

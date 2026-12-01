@@ -29,7 +29,7 @@ func LnkTarget(b []byte) string {
 	size := int(le.Uint32(li))
 	hdr := le.Uint32(li[4:])
 	liFlags := le.Uint32(li[8:])
-	if size > len(li) || liFlags&1 == 0 { // VolumeIDAndLocalBasePath
+	if size < 28 || size > len(li) || liFlags&1 == 0 { // VolumeIDAndLocalBasePath
 		return ""
 	}
 	li = li[:size]

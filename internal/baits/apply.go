@@ -340,7 +340,11 @@ type Problem struct {
 func Check(bs *config.BaitState) []Problem {
 	var out []Problem
 	for _, f := range bs.Files {
-		fi, err := os.Stat(f.Path)
+		fi, err := safeStat(f.Path)
+		if isReparseErr(err) {
+			out = append(out, Problem{File: f.Path, Kind: "reparse", Detail: err.Error()})
+			continue
+		}
 		if errors.Is(err, os.ErrNotExist) {
 			out = append(out, Problem{File: f.Path, Kind: "missing"})
 			continue

@@ -16,6 +16,9 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+func safeStat(path string) (os.FileInfo, error) { return os.Stat(path) }
+func isReparseErr(error) bool                   { return false }
+
 // A bait's tripwire on Linux isn't on the file: the service asks the kernel
 // to tell it about every open of that file (fanotify, see package fanwatch),
 // and the kernel keeps that with the file itself, whatever name it's reached

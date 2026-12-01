@@ -12,6 +12,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
 	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
 	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
 )
 
@@ -70,6 +71,34 @@ func uiCritical(img string) bool {
 	switch strings.ToLower(filepath.Base(img)) {
 	case "dwm.exe", "ctfmon.exe", "textinputhost.exe", "fontdrvhost.exe", "winlogon.exe", "logonui.exe", "consent.exe":
 		return true
+	}
+	return false
+}
+
+func protectedClipPID(pid uint32) bool {
+	if pid <= 4 {
+		return true
+	}
+	img, err := procinfo.ImagePath(pid)
+	if err != nil || img == "" {
+		return false
+	}
+	return protectedClipImage(img, classify.DefaultEnv(), provenance.Verify)
+}
+
+func protectedClipImage(img string, env classify.Env, verify func(string) provenance.Result) bool {
+	cls := &classify.Classifier{Env: env}
+	if cls.ProtectedProcess(img) {
+		return true
+	}
+	if !uiCritical(img) {
+		return false
+	}
+	if env.WinDir != "" && within(img, env.WinDir) {
+		sig := verify(img)
+		if sig.Valid && strings.Contains(sig.Signer, "Microsoft") {
+			return true
+		}
 	}
 	return false
 }

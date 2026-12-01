@@ -1,6 +1,8 @@
 package baits
 
 import (
+	"errors"
+	"os"
 	"time"
 	"unsafe"
 
@@ -29,3 +31,6 @@ func getTimes(path string) (created, written time.Time, ok bool) {
 	}
 	return time.Unix(0, d.CreationTime.Nanoseconds()), time.Unix(0, d.LastWriteTime.Nanoseconds()), true
 }
+
+func safeStat(path string) (os.FileInfo, error) { return winsec.StatNoReparse(path) }
+func isReparseErr(err error) bool               { return errors.Is(err, winsec.ErrReparsePoint) }

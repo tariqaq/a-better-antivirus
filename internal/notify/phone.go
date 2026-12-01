@@ -281,6 +281,33 @@ func (s *Sender) pushover(ctx context.Context, m Message) error {
 	return s.do(req)
 }
 
+func truncateRunes(s string, max int) string {
+	if max <= 0 {
+		return ""
+	}
+	n := 0
+	for range s {
+		if n == max {
+			if max == 1 {
+				return "…"
+			}
+			// Back up one rune to leave room for the ellipsis.
+			prev := 0
+			c := 0
+			for j := range s {
+				if c == max-1 {
+					prev = j
+					break
+				}
+				c++
+			}
+			return s[:prev] + "…"
+		}
+		n++
+	}
+	return s
+}
+
 func (s *Sender) discord(ctx context.Context, m Message) error {
 	color := 0xF5A623
 	if m.Priority >= 5 {
@@ -288,7 +315,7 @@ func (s *Sender) discord(ctx context.Context, m Message) error {
 	}
 	payload := map[string]any{
 		"username": "A Better Antivirus",
-		"embeds":   []map[string]any{{"title": m.Title, "description": m.Body, "color": color}},
+		"embeds":   []map[string]any{{"title": truncateRunes(m.Title, 250), "description": truncateRunes(m.Body, 4000), "color": color}},
 	}
 	b, _ := json.Marshal(payload)
 	req, err := http.NewRequestWithContext(ctx, "POST", s.Phone.Discord.WebhookURL, bytes.NewReader(b))

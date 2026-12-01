@@ -69,12 +69,15 @@ func AccessMaskIsDelete(mask uint32) bool { return mask&accessDelete != 0 }
 // WriteData, AppendData, Execute and DELETE by Everyone". Requires SeSecurityPrivilege (admin). Malware running as
 // the user can neither see nor remove this rule.
 func SetBaitAudit(path string) error {
-	sacl, err := baitSACL()
-	if err != nil {
+	if err := EnablePrivilege(SeSecurityPrivilege); err != nil {
 		return err
 	}
-	return windows.SetNamedSecurityInfo(path, windows.SE_FILE_OBJECT,
-		windows.SACL_SECURITY_INFORMATION|windows.PROTECTED_SACL_SECURITY_INFORMATION, nil, nil, nil, sacl)
+	h, err := OpenFileNoReparse(path, AccessSystemSecurity|AccessReadControl|windows.FILE_READ_ATTRIBUTES|windows.SYNCHRONIZE, 0)
+	if err != nil {
+		return fmt.Errorf("open %s: %w", path, err)
+	}
+	defer windows.CloseHandle(h)
+	return SetBaitAuditHandle(h)
 }
 
 // SetBaitAuditHandle is SetBaitAudit on a file opened with
@@ -114,10 +117,12 @@ func ClearAudit(path string) error {
 	if err := EnablePrivilege(SeSecurityPrivilege); err != nil {
 		return err
 	}
-	// ACLFromEntries(nil, nil) dereferences a NULL ACL, so build an empty one
-	// by hand: an 8-byte header with revision 2 and zero entries.
-	return windows.SetNamedSecurityInfo(path, windows.SE_FILE_OBJECT,
-		windows.SACL_SECURITY_INFORMATION|windows.UNPROTECTED_SACL_SECURITY_INFORMATION, nil, nil, nil, EmptyACL())
+	h, err := OpenFileNoReparse(path, AccessSystemSecurity|AccessReadControl|windows.FILE_READ_ATTRIBUTES|windows.SYNCHRONIZE, 0)
+	if err != nil {
+		return fmt.Errorf("open %s: %w", path, err)
+	}
+	defer windows.CloseHandle(h)
+	return ClearAuditHandle(h)
 }
 
 // ClearAuditHandle is ClearAudit on a file opened with ACCESS_SYSTEM_SECURITY.
@@ -136,9 +141,14 @@ func HasBaitAudit(path string) (bool, error) {
 	if err := EnablePrivilege(SeSecurityPrivilege); err != nil {
 		return false, err
 	}
-	sd, err := windows.GetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, windows.SACL_SECURITY_INFORMATION)
+	h, err := OpenFileNoReparse(path, AccessSystemSecurity|AccessReadControl|windows.FILE_READ_ATTRIBUTES|windows.SYNCHRONIZE, 0)
 	if err != nil {
-		return false, err
+		return false, fmt.Errorf("open %s: %w", path, err)
+	}
+	defer windows.CloseHandle(h)
+	sd, err := windows.GetSecurityInfo(h, windows.SE_FILE_OBJECT, windows.SACL_SECURITY_INFORMATION)
+	if err != nil {
+		return false, fmt.Errorf("GetSecurityInfo %s: %w", path, err)
 	}
 	sacl, _, err := sd.SACL()
 	if err != nil || sacl == nil {

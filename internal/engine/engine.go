@@ -2452,7 +2452,10 @@ func (e *Engine) sweepVerdict(v classify.Verdict, swept []string) classify.Verdi
 
 // repeatWindow is how long a no-action alert for the same program and bait
 // stays quiet after its first notification.
-const repeatWindow = 12 * time.Hour
+const (
+	repeatWindow   = 12 * time.Hour
+	maxSeenEntries = 4096
+)
 
 func (e *Engine) repeat(image, baitID string, now time.Time) bool {
 	key := strings.ToLower(image) + "|" + baitID
@@ -2460,6 +2463,23 @@ func (e *Engine) repeat(image, baitID string, now time.Time) bool {
 	defer e.mu.Unlock()
 	if last, ok := e.seen[key]; ok && now.Sub(last) < repeatWindow {
 		return true
+	}
+	for k, t := range e.seen {
+		if now.Sub(t) >= repeatWindow {
+			delete(e.seen, k)
+		}
+	}
+	if len(e.seen) >= maxSeenEntries {
+		var oldestKey string
+		var oldest time.Time
+		for k, t := range e.seen {
+			if oldestKey == "" || t.Before(oldest) {
+				oldestKey, oldest = k, t
+			}
+		}
+		if oldestKey != "" {
+			delete(e.seen, oldestKey)
+		}
 	}
 	e.seen[key] = now
 	return false

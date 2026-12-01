@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"os"
 	"runtime"
+	"strings"
 	"time"
 	"unsafe"
 
@@ -333,7 +334,7 @@ func (g *Guard) cycle(c Coin) (*Finding, error) {
 		g.have, g.baits = false, nil
 		return nil, Skipped("something else was copied")
 	}
-	f := &Finding{Time: time.Now(), Coin: c, Bait: bait, Replacement: o.text, Latency: o.latency, Keyed: g.NewBait != nil}
+	f := &Finding{Time: time.Now(), Coin: c, Bait: bait, Replacement: strings.TrimSpace(o.text), Latency: o.latency, Keyed: g.NewBait != nil}
 	g.identify(f, o)
 	if f.Replacement == "" && f.PID == 0 {
 		// Wiped, but by nothing that could be pinned down: that alone isn't
@@ -401,7 +402,10 @@ func readClipboard(hwnd uintptr) ([]clipFormat, uint32, error) {
 		if f != cfText && f != cfOEMText && f != cfUnicodeText && f != cfLocale && !textFormats[name] {
 			return nil, 0, Skipped("the clipboard holds more than text (" + name + ")")
 		}
-		data, ok := readFormat(f)
+		data, ok, tooLarge := readFormatLimit(f, maxSavedBytes-total)
+		if tooLarge {
+			return nil, 0, Skipped("what's on the clipboard is very large")
+		}
 		if !ok && (f == cfText || f == cfOEMText || f == cfLocale) {
 			continue // Windows makes these from the text again when it's put back
 		}
@@ -583,6 +587,9 @@ func (g *Guard) identify(f *Finding, o observation) {
 			return false
 		}
 		tried[pid] = true
+		if protectedClipPID(pid) {
+			return false
+		}
 		ok, interrupted := g.pauseTest(pid)
 		if interrupted {
 			f.Interrupted = true
@@ -778,17 +785,25 @@ func registerFormat(name string) uint32 {
 }
 
 func readFormat(f uint32) ([]byte, bool) {
+	data, ok, _ := readFormatLimit(f, -1)
+	return data, ok
+}
+
+func readFormatLimit(f uint32, maxBytes int) ([]byte, bool, bool) {
 	h, _, _ := pGetClipboardData.Call(uintptr(f))
 	if h == 0 {
-		return nil, false
+		return nil, false, false
 	}
 	size, _, _ := pGlobalSize.Call(h)
+	if maxBytes >= 0 && size > uintptr(maxBytes) {
+		return nil, false, true
+	}
 	p, _, _ := pGlobalLock.Call(h)
 	if p == 0 {
-		return nil, false
+		return nil, false, false
 	}
 	defer pGlobalUnlock.Call(h)
-	return append([]byte(nil), globalMem(p, int(size))...), true
+	return append([]byte(nil), globalMem(p, int(size))...), true, false
 }
 
 // globalMem is the n bytes at p, memory GlobalLock handed out (not Go's,

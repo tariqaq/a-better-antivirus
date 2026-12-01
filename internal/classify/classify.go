@@ -126,7 +126,7 @@ func (c *Classifier) SweepExempt(image string, pid uint32, sig *provenance.Resul
 		}
 	}
 	for _, r := range c.Ignore {
-		if len(r.Baits) == 0 && c.ruleMatches(r, image, pid, "", signer, sig != nil) {
+		if len(r.Baits) == 0 && c.ruleMatches(r, image, pid, "", signer, sig != nil && sig.Valid) {
 			return true
 		}
 	}
@@ -152,7 +152,7 @@ func (c *Classifier) TricksAllowed(image string, pid uint32, baitID string, sig 
 		signer = sig.Signer
 	}
 	for _, r := range c.Ignore {
-		if r.Tricks && c.ruleMatches(r, image, pid, baitID, signer, sig != nil) {
+		if r.Tricks && c.ruleMatches(r, image, pid, baitID, signer, sig != nil && sig.Valid) {
 			return true
 		}
 	}
@@ -252,7 +252,7 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 	}
 
 	for _, r := range c.Ignore {
-		if c.ruleMatches(r, image, pid, bait.ID, signer, sig != nil) {
+		if c.ruleMatches(r, image, pid, bait.ID, signer, valid) {
 			why := "matches your ignore rule"
 			if r.Note != "" {
 				why += " (" + r.Note + ")"
