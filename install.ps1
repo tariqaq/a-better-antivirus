@@ -1,6 +1,6 @@
 # A Better Antivirus installer.
 #
-#   irm https://raw.githubusercontent.com/vulnix0x4/a-better-antivirus/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/tariqaq/a-better-antivirus/main/install.ps1 | iex
 #
 # Downloads the latest release for this PC, checks that the release's
 # SHA256SUMS.txt carries a valid signature from ABA's release key (the same
@@ -47,7 +47,7 @@
 
     # ABA's release key (ed25519, base64): the same one the automatic updates
     # check (internal/update) and install.sh carries.
-    $releaseKey = 'VLEZ7MWwcu4LFSYPzA71J9M0WWbqQryOGki0GSvuihU='
+    $releaseKey = 'RCxJWogwcIEe3Tk0jyWY13TUwc0U2ReZ81goyQ1ozjY='
 
     # >>> ed25519
     # Test-Ed25519 checks an ed25519 signature (RFC 8032) with the same
@@ -176,7 +176,7 @@
             Stop-Install $why 'This is set by Smart App Control or by a company''s policy. ABA-Setup.exe from the releases page may still work.'
         }
 
-        $repo = 'vulnix0x4/a-better-antivirus'
+        $repo = 'tariqaq/a-better-antivirus'
         $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'arm64' } else { 'amd64' }
         try {
             $rel = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{ 'User-Agent' = 'aba-installer' } -TimeoutSec 30

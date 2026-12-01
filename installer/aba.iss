@@ -72,7 +72,7 @@
 #endif
 
 #define AppName "A Better Antivirus"
-#define AppURL "https://github.com/vulnix0x4/a-better-antivirus"
+#define AppURL "https://github.com/tariqaq/a-better-antivirus"
 ; Where ABA puts itself (internal/paths). Low-profile names, on purpose.
 #define ProgramDir "{commonpf}\File Access Monitor"
 #define InstalledExe ProgramDir + "\aba.exe"
@@ -268,15 +268,26 @@ begin
   if P > 0 then begin
     Pre := Copy(S, P + 1, Length(S));
     S := Copy(S, 1, P - 1);
-    if Copy(Pre, 1, 5) <> 'beta.' then
-      Exit;
-    Delete(Pre, 1, 5);
-    if not OnlyChars(Pre, '0123456789', 6) then
-      Exit;
-    if Copy(Pre, 1, 1) = '0' then
-      Exit;
-    D := StrToIntDef(Pre, 0);
-    if D < 1 then
+    if Copy(Pre, 1, 5) = 'beta.' then begin
+      Delete(Pre, 1, 5);
+      if not OnlyChars(Pre, '0123456789', 6) then
+        Exit;
+      if Copy(Pre, 1, 1) = '0' then
+        Exit;
+      D := StrToIntDef(Pre, 0);
+      if D < 1 then
+        Exit;
+    end else if Copy(Pre, 1, 5) = 'fork.' then begin
+      Delete(Pre, 1, 5);
+      if not OnlyChars(Pre, '0123456789', 6) then
+        Exit;
+      if Copy(Pre, 1, 1) = '0' then
+        Exit;
+      N := StrToIntDef(Pre, 0);
+      if N < 1 then
+        Exit;
+      D := ReleaseRank + N;
+    end else
       Exit;
   end;
   for I := 0 to 2 do begin

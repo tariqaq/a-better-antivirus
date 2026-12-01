@@ -32,7 +32,7 @@ const AppName = "A Better Antivirus"
 
 const (
 	appPublisher = "A Better Antivirus contributors"
-	appURL       = "https://github.com/vulnix0x4/a-better-antivirus"
+	appURL       = "https://github.com/tariqaq/a-better-antivirus"
 
 	// Windows lists whatever has a key under here. The key's own name is never shown.
 	uninstallKeyPath = `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\` + paths.ServiceName

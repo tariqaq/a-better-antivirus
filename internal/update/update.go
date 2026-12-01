@@ -29,7 +29,7 @@ import (
 )
 
 const (
-	Repo      = "vulnix0x4/a-better-antivirus"
+	Repo      = "tariqaq/a-better-antivirus"
 	userAgent = "aba-updater"
 	maxExe    = 200 << 20
 	maxSmall  = 1 << 20
@@ -37,7 +37,7 @@ const (
 
 // PublicKey verifies release signatures (base64 ed25519). The private half
 // signs SHA256SUMS.txt in the release workflow.
-var PublicKey = "VLEZ7MWwcu4LFSYPzA71J9M0WWbqQryOGki0GSvuihU="
+var PublicKey = "RCxJWogwcIEe3Tk0jyWY13TUwc0U2ReZ81goyQ1ozjY="
 
 // ReleasesAPI is where GitHub lists the releases, and API the newest
 // published one (both overridable in tests).

@@ -160,7 +160,7 @@ Check ($version -match '^v\d') "aba --version says $version"
 foreach ($exe in $aba, (Join-Path $installDir 'famsvc.exe')) {
     $vi = (Get-Item $exe).VersionInfo
     Check ($vi.ProductName -eq 'A Better Antivirus' -and $vi.CompanyName -eq 'A Better Antivirus contributors' -and $vi.OriginalFilename -eq 'aba.exe') "$(Split-Path $exe -Leaf)'s file properties say what it is: $($vi.FileDescription)"
-    Check ($vi.ProductVersion.StartsWith($version.TrimStart('v')) -and $vi.Comments.Contains('github.com/vulnix0x4/a-better-antivirus')) "and give version $($vi.ProductVersion) and where it comes from"
+    Check ($vi.ProductVersion.StartsWith($version.TrimStart('v')) -and $vi.Comments.Contains('github.com/tariqaq/a-better-antivirus')) "and give version $($vi.ProductVersion) and where it comes from"
 }
 $doctor = (& $aba doctor 2>&1 | Out-String)
 Write-Host $doctor

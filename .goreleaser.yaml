@@ -103,52 +103,35 @@ signs:
     signature: "${artifact}.sig"
 
 release:
-  # A beta (v1.2.3-beta.4, docs/beta.md) is published as a pre-release and
-  # never as "Latest": the website's releases/latest links, install.ps1,
-  # install.sh and every PC on the stable channel keep getting the release.
-  prerelease: auto
-  make_latest: "{{ if .Prerelease }}false{{ else }}true{{ end }}"
-  # No version in the name: the website links to
-  # releases/latest/download/ABA-Setup.exe, which must keep working.
+  # Fork tags use vX.Y.Z-fork.N, which SemVer considers hyphenated. Publish
+  # them as stable Latest releases; the channel job in release.yml adjusts
+  # prerelease/latest flags if a -beta.N tag is ever published.
+  prerelease: false
+  make_latest: true
+  # No version in the name: releases/latest/download/ABA-Setup.exe must keep working.
   extra_files:
     - glob: ./dist/installer/ABA-Setup.exe
     - glob: ./internal/minertrap/miner-pools.txt
   header: |
-    ## A Better Antivirus {{ .Tag }}
-    {{- if .Prerelease }}
+    ## A Better Antivirus {{ .Tag }} (`tariqaq/a-better-antivirus` fork)
+    {{- if eq .Env.ABA_RELEASE_KIND "beta" }}
 
     > **This is a beta.** It goes to PCs that chose to get new versions early (Settings → Updates in the app,
-    > or `aba update channel beta`), a few days before the release. It's signed and checked exactly like a release.
-    > For everyone else: the latest release is at [releases/latest](https://github.com/vulnix0x4/a-better-antivirus/releases/latest).
+    > or `aba update channel beta`). It's signed and checked exactly like a release.
+    > For everyone else: the latest release is at [releases/latest](https://github.com/tariqaq/a-better-antivirus/releases/latest).
     {{- end }}
 
-    > It's not an antivirus. It's a better one.
-
-    Plants fake passwords, wallets and app data that honest software has no reason to read, and freezes
-    whatever touches them. [abetterantivirus.com](https://abetterantivirus.com)
+    > Audited Windows-focused fork of `vulnix0x4/a-better-antivirus`. See [FORK.md](https://github.com/tariqaq/a-better-antivirus/blob/main/FORK.md) for carried hardening patches.
 
     **Windows 10/11** (x64 and ARM): download `ABA-Setup.exe` below, double-click it and follow the steps.
     Or in PowerShell (downloads this release, checks its signature and hash, runs the guided setup):
     ```powershell
-    irm https://raw.githubusercontent.com/vulnix0x4/a-better-antivirus/main/install.ps1 | iex
+    irm https://raw.githubusercontent.com/tariqaq/a-better-antivirus/main/install.ps1 | iex
     ```
+    For CLI-only without the desktop app, set `$env:ABA_NO_APP = '1'` before running the command above.
 
-    **macOS 14 or newer** (early; Apple silicon and Intel): download `ABA-macOS.pkg` below. It isn't
-    code-signed: if macOS won't open it, click "Open Anyway" in System Settings → Privacy & Security (check its
-    hash against `SHA256SUMS-macos.txt` first). ABA needs Full Disk Access: switch it on for "File Access Monitor"
-    in System Settings.
-
-    **Linux** (early; needs systemd): checks the release's signature, then runs the setup:
-    ```sh
-    curl -fsSL https://raw.githubusercontent.com/vulnix0x4/a-better-antivirus/main/install.sh | sh
-    ```
-    or use the `.deb`, `.rpm` or tarball below.
-
-    Then try it safely with `aba test`. {{ if .Prerelease }}On the beta channel with automatic updates on? You'll get
-    this version within a day, or run `aba update` now.{{ else }}Already installed with automatic updates on? You'll get
-    this version within a day, or run `aba update` now.{{ end }} What's new: [CHANGELOG.md](https://github.com/vulnix0x4/a-better-antivirus/blob/main/CHANGELOG.md).
-
-    [Watch it catch a real Discord token stealer (47 s video)](https://github.com/vulnix0x4/a-better-antivirus/blob/main/docs/demo.mp4)
+    Then try it safely with `aba test`. Already installed with automatic updates on? You'll get
+    this version within a day, or run `aba update` now. What's new: [FORK.md](https://github.com/tariqaq/a-better-antivirus/blob/main/FORK.md) · [CHANGELOG.md](https://github.com/tariqaq/a-better-antivirus/blob/main/CHANGELOG.md).
   footer: |
     **Verify a manual download** before running it:
     ```powershell

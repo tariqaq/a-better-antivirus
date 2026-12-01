@@ -14,7 +14,7 @@
             "InternalName": "aba",
             "OriginalFilename": "aba.exe",
             "LegalCopyright": "Copyright (c) 2026 A Better Antivirus contributors. MIT License.",
-            "Comments": "Free, open-source tripwire for infostealers. famsvc.exe is an identical copy of aba.exe that runs as the File Access Monitor service. Source code and release checksums: https://github.com/vulnix0x4/a-better-antivirus",
+            "Comments": "Free, open-source tripwire for infostealers. famsvc.exe is an identical copy of aba.exe that runs as the File Access Monitor service. Source code and release checksums: https://github.com/tariqaq/a-better-antivirus",
             "ProductVersion": "0.0.0",
             "FileVersion": "0.0.0"
           }

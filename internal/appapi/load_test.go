@@ -9,7 +9,8 @@ import (
 
 func TestVersionChecksMatchUpdate(t *testing.T) {
 	vs := []string{"v0.10.2", "v0.10.10", "v1.0.0", "0.9.0", "dev", "", "v1.2", "v1.2.3-rc1", "v01.2.3", "v1.2.3.4", " v2.0.0 ",
-		"v0.11.0-beta.1", "v0.11.0-beta.2", "v0.11.0-beta.10", "v0.11.0", "v0.11.0-beta.0", "v0.11.0-beta", "v1.0.0-beta.1", "v1.2.3-beta.x", "v1.2.3-beta.01", "v1.02.3", "1.2.3-beta.1"}
+		"v0.11.0-beta.1", "v0.11.0-beta.2", "v0.11.0-beta.10", "v0.11.0", "v0.11.0-fork.1", "v0.11.0-fork.2", "v0.11.0-fork.10",
+		"v0.11.0-fork.0", "v0.11.0-fork", "v0.11.0-beta.0", "v0.11.0-beta", "v1.0.0-beta.1", "v1.2.3-beta.x", "v1.2.3-beta.01", "v1.02.3", "1.2.3-beta.1"}
 	for _, a := range vs {
 		if Updatable(a) != update.Updatable(a) {
 			t.Errorf("Updatable(%q) differs", a)

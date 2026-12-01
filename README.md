@@ -8,11 +8,11 @@ ABA is a free, open-source infostealer detector for Windows, macOS and Linux. It
 
 **[abetterantivirus.com](https://abetterantivirus.com)**
 
-> **Fork notice:** `tariqaq/a-better-antivirus` tracks `upstream/main` (`v0.11.0+`) with additional Windows hardening, security fixes, and leak fixes. See [FORK.md](FORK.md).
+> **Fork notice:** `tariqaq/a-better-antivirus` tracks `upstream/main` (`v0.11.0+`) with additional Windows hardening, security fixes, and leak fixes. Windows releases and automatic updates come from `tariqaq/a-better-antivirus` and are signed with this fork's Ed25519 release key. See [FORK.md](FORK.md).
 
-[![Release](https://img.shields.io/github/v/release/vulnix0x4/a-better-antivirus?style=flat-square&color=30d158)](https://github.com/vulnix0x4/a-better-antivirus/releases/latest)
-[![Tests](https://img.shields.io/github/actions/workflow/status/vulnix0x4/a-better-antivirus/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/vulnix0x4/a-better-antivirus/actions/workflows/ci.yml)
-[![Downloads](https://img.shields.io/github/downloads/vulnix0x4/a-better-antivirus/total?style=flat-square&color=blue)](https://github.com/vulnix0x4/a-better-antivirus/releases)
+[![Release](https://img.shields.io/github/v/release/tariqaq/a-better-antivirus?style=flat-square&color=30d158)](https://github.com/tariqaq/a-better-antivirus/releases/latest)
+[![Tests](https://img.shields.io/github/actions/workflow/status/tariqaq/a-better-antivirus/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/tariqaq/a-better-antivirus/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/github/downloads/tariqaq/a-better-antivirus/total?style=flat-square&color=blue)](https://github.com/tariqaq/a-better-antivirus/releases)
 [![Windows | macOS | Linux](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-0078D6?style=flat-square)](#install)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](LICENSE)
 [![GitGem](https://gitgem.org/api/badge/github/vulnix0x4/a-better-antivirus.svg)](https://gitgem.org/github/vulnix0x4/a-better-antivirus)
@@ -37,9 +37,9 @@ On a Mac or Linux? See [Linux and macOS](#linux-and-macos-early).
 
 ### Installer (Windows 10/11, 64-bit)
 
-Download **[ABA-Setup.exe](https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/ABA-Setup.exe)** and double-click it. It carries both the x64 and Arm64 builds of `aba.exe`, asks no questions, and protects the PC right away with the recommended baits, Balanced protection and automatic updates. Then the ABA app opens: its short welcome tour offers phone alerts, the [clipper](#clipboard-bait-windows) and [miner](#miner-trap-windows) traps and [NetShield](#netshield-windows-linux-macos) (off until you turn them on; the recommended ones are ready, so it's one click each) and ends with a **safe test**. Skip it and Home says "Finish setting up" until you do. Running Setup again on an existing install updates or repairs ABA without changing your settings.
+Download **[ABA-Setup.exe](https://github.com/tariqaq/a-better-antivirus/releases/latest/download/ABA-Setup.exe)** and double-click it. It carries both the x64 and Arm64 builds of `aba.exe`, asks no questions, and protects the PC right away with the recommended baits, Balanced protection and automatic updates. Then the ABA app opens: its short welcome tour offers phone alerts, the [clipper](#clipboard-bait-windows) and [miner](#miner-trap-windows) traps and [NetShield](#netshield-windows-linux-macos) (off until you turn them on; the recommended ones are ready, so it's one click each) and ends with a **safe test**. Skip it and Home says "Finish setting up" until you do. Running Setup again on an existing install updates or repairs ABA without changing your settings.
 
-> Releases aren't code-signed, so Windows SmartScreen warns that the publisher is unknown. Check the file's SHA-256 against `SHA256SUMS.txt` on [Releases](https://github.com/vulnix0x4/a-better-antivirus/releases/latest) first:
+> Releases aren't code-signed, so Windows SmartScreen warns that the publisher is unknown. Check the file's SHA-256 against `SHA256SUMS.txt` on [Releases](https://github.com/tariqaq/a-better-antivirus/releases/latest) first:
 > ```powershell
 > (Get-FileHash .\ABA-Setup.exe -Algorithm SHA256).Hash
 > ```
@@ -50,7 +50,7 @@ Download **[ABA-Setup.exe](https://github.com/vulnix0x4/a-better-antivirus/relea
 Prefer the terminal (or want to pick every bait and response yourself)? In PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/vulnix0x4/a-better-antivirus/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/tariqaq/a-better-antivirus/main/install.ps1 | iex
 ```
 
 It downloads the latest release for your PC, checks that its checksum list carries a valid signature from ABA's release key, checks the download against it, and installs the same way as ABA-Setup.exe ([read the script first](install.ps1) if you like): no questions, about a minute, then the ABA app opens with its welcome tour and the **safe test** (a harmless fake stealer reads a bait and you watch ABA freeze it). Afterwards `aba` works in the same PowerShell window. To pick every bait and response in the terminal instead, set `$env:ABA_ARGS = 'install'` first (or run `aba configure` later).
@@ -85,10 +85,10 @@ Optional flags (first install only; an existing install keeps its settings):
 **Test VM, no questions asked** (strict mode, no learning period):
 
 ```powershell
-$env:ABA_ARGS = 'install --yes --preset strict --learning 0'; irm https://raw.githubusercontent.com/vulnix0x4/a-better-antivirus/main/install.ps1 | iex
+$env:ABA_ARGS = 'install --yes --preset strict --learning 0'; irm https://raw.githubusercontent.com/tariqaq/a-better-antivirus/main/install.ps1 | iex
 ```
 
-**By hand:** download `aba_<version>_windows_amd64.exe` (or `arm64`) from [Releases](https://github.com/vulnix0x4/a-better-antivirus/releases/latest), verify its SHA-256 against `SHA256SUMS.txt`, and run it with `install`.
+**By hand:** download `aba_<version>_windows_amd64.exe` (or `arm64`) from [Releases](https://github.com/tariqaq/a-better-antivirus/releases/latest), verify its SHA-256 against `SHA256SUMS.txt`, and run it with `install`.
 
 > Only ever paste `irm … | iex` commands from sources you trust: it's also how many infostealers get installed ("paste this to fix your PC"). This script is open, and refuses to run a download that isn't in a checksum list signed with ABA's release key.
 

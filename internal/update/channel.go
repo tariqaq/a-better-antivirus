@@ -40,14 +40,16 @@ func Channel(v string) string {
 	return Stable
 }
 
-// Version is a release version: Core, and Beta (0 for the release itself).
+// Version is a release version: Core, Fork (0 for upstream, >=1 for -fork.N),
+// and Beta (0 for the release itself).
 type Version struct {
 	Core [3]int
+	Fork int
 	Beta int
 }
 
-// ParseVersion reads vX.Y.Z or vX.Y.Z-beta.N (N from 1): the "v" is
-// required and numbers have no leading zeros. Nothing else is allowed.
+// ParseVersion reads vX.Y.Z, vX.Y.Z-fork.N, or vX.Y.Z-beta.N (N from 1): the
+// "v" is required and numbers have no leading zeros. Nothing else is allowed.
 func ParseVersion(v string) (Version, bool) {
 	var out Version
 	v, ok := strings.CutPrefix(strings.TrimSpace(v), "v")
@@ -55,11 +57,19 @@ func ParseVersion(v string) (Version, bool) {
 		return out, false
 	}
 	if core, pre, ok := strings.Cut(v, "-"); ok {
-		n, ok := strings.CutPrefix(pre, "beta.")
-		if !ok || !plainNumber(n) || n == "0" {
+		if n, ok := strings.CutPrefix(pre, "beta."); ok {
+			if !plainNumber(n) || n == "0" {
+				return out, false
+			}
+			out.Beta, _ = strconv.Atoi(n)
+		} else if n, ok := strings.CutPrefix(pre, "fork."); ok {
+			if !plainNumber(n) || n == "0" {
+				return out, false
+			}
+			out.Fork, _ = strconv.Atoi(n)
+		} else {
 			return out, false
 		}
-		out.Beta, _ = strconv.Atoi(n)
 		v = core
 	}
 	parts := strings.Split(v, ".")
@@ -81,7 +91,8 @@ func plainNumber(s string) bool {
 	return s != "" && len(s) <= 6 && strings.Trim(s, "0123456789") == "" && (s == "0" || s[0] != '0')
 }
 
-// Compare orders versions: -1, 0 or 1. A beta comes before its release.
+// Compare orders versions: -1, 0 or 1. A beta comes before its release, and a
+// fork release (-fork.N) comes after its base release.
 func (a Version) Compare(b Version) int {
 	for i := range a.Core {
 		if a.Core[i] != b.Core[i] {
@@ -91,14 +102,17 @@ func (a Version) Compare(b Version) int {
 			return 1
 		}
 	}
+	rank := func(v Version) int {
+		if v.Beta > 0 {
+			return v.Beta
+		}
+		return (1 << 30) + v.Fork
+	}
+	ra, rb := rank(a), rank(b)
 	switch {
-	case a.Beta == b.Beta:
+	case ra == rb:
 		return 0
-	case a.Beta == 0: // the release, after any of its betas
-		return 1
-	case b.Beta == 0:
-		return -1
-	case a.Beta < b.Beta:
+	case ra < rb:
 		return -1
 	}
 	return 1
@@ -107,7 +121,7 @@ func (a Version) Compare(b Version) int {
 // IsBeta reports whether tag is a beta version (vX.Y.Z-beta.N).
 func IsBeta(tag string) bool { v, ok := ParseVersion(tag); return ok && v.Beta > 0 }
 
-// IsStable reports whether tag is a release version (vX.Y.Z).
+// IsStable reports whether tag is a stable release version (vX.Y.Z or vX.Y.Z-fork.N).
 func IsStable(tag string) bool { v, ok := ParseVersion(tag); return ok && v.Beta == 0 }
 
 // Allowed reports whether a PC on channel may install release r: a

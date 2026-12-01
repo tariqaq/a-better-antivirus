@@ -53,11 +53,20 @@ func parseVersion(v string) ([4]int, bool) {
 	}
 	out[3] = releaseRank
 	if core, pre, ok := strings.Cut(v, "-"); ok {
-		n, ok := strings.CutPrefix(pre, "beta.")
-		if !ok || !plain(n) || n == "0" {
+		if n, ok := strings.CutPrefix(pre, "beta."); ok {
+			if !plain(n) || n == "0" {
+				return out, false
+			}
+			out[3], _ = strconv.Atoi(n)
+		} else if n, ok := strings.CutPrefix(pre, "fork."); ok {
+			if !plain(n) || n == "0" {
+				return out, false
+			}
+			fn, _ := strconv.Atoi(n)
+			out[3] = releaseRank + fn
+		} else {
 			return out, false
 		}
-		out[3], _ = strconv.Atoi(n)
 		v = core
 	}
 	parts := strings.Split(v, ".")

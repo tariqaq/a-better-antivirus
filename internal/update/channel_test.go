@@ -21,6 +21,8 @@ func TestParseVersion(t *testing.T) {
 		" v1.2.3 ":        {Core: [3]int{1, 2, 3}},
 		"v0.11.0-beta.1":  {Core: [3]int{0, 11, 0}, Beta: 1},
 		"v0.11.0-beta.12": {Core: [3]int{0, 11, 0}, Beta: 12},
+		"v0.11.0-fork.1":  {Core: [3]int{0, 11, 0}, Fork: 1},
+		"v0.11.0-fork.12": {Core: [3]int{0, 11, 0}, Fork: 12},
 	}
 	for s, want := range good {
 		if got, ok := ParseVersion(s); !ok || got != want {
@@ -29,6 +31,7 @@ func TestParseVersion(t *testing.T) {
 	}
 	for _, s := range []string{"", "dev", "ci-abc123", "v1.2", "v1.2.3.4", "v1.2.3-rc1", "v1.2.3-beta", "v1.2.3-beta.0",
 		"v1.2.3-beta.x", "v1.2.3-beta.1.2", "v1.2.3-BETA.1", "v1.2.3-beta.-1", "v1.2.3+meta", "v-1.2.3", "v1.+2.3",
+		"v1.2.3-fork", "v1.2.3-fork.0", "v1.2.3-fork.01", "v1.2.3-fork.x", "v1.2.3-FORK.1",
 		"pre-0.8.0-1", "beta-0.11.0-1", "v1.2.3-beta.1-beta.2", "v9999999.0.0",
 		"0.11.0", "v01.2.3", "v1.02.3", "v1.2.03", "v1.2.3-beta.01", "V1.2.3"} {
 		if v, ok := ParseVersion(s); ok {
@@ -40,7 +43,7 @@ func TestParseVersion(t *testing.T) {
 func TestVersionOrder(t *testing.T) {
 	// Oldest first: the order every pair must agree with.
 	order := []string{"v0.9.9", "v0.10.0-beta.1", "v0.10.0-beta.2", "v0.10.0-beta.10", "v0.10.0", "v0.10.1-beta.1",
-		"v0.10.1", "v0.11.0-beta.1", "v0.11.0", "v1.0.0-beta.3", "v1.0.0"}
+		"v0.10.1", "v0.11.0-beta.1", "v0.11.0", "v0.11.0-fork.1", "v0.11.0-fork.2", "v0.11.0-fork.10", "v1.0.0-beta.3", "v1.0.0"}
 	for i, a := range order {
 		for j, b := range order {
 			va, _ := ParseVersion(a)
@@ -180,6 +183,8 @@ func TestConsistent(t *testing.T) {
 		ok bool
 	}{
 		{Release{Tag: "v1.0.0"}, true},
+		{Release{Tag: "v1.0.0-fork.1"}, true},
+		{Release{Tag: "v1.0.0-fork.1", Prerelease: true}, false},
 		{Release{Tag: "v1.0.0-beta.1", Prerelease: true}, true},
 		{Release{Tag: "v1.0.0", Prerelease: true}, false},
 		{Release{Tag: "v1.0.0-beta.1"}, false},

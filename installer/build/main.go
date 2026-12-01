@@ -208,7 +208,7 @@ func stage(src, dst, arch string, app bool) error {
 	return os.Rename(tmp, dst)
 }
 
-var releaseVersion = regexp.MustCompile(`^v(\d+)\.(\d+)\.(\d+)`)
+var releaseVersion = regexp.MustCompile(`^v(\d+)\.(\d+)\.(\d+)(?:-fork\.(\d+))?`)
 
 func compile(script, out, binDir, version string, preview bool) error {
 	iscc, err := findISCC()
@@ -219,6 +219,9 @@ func compile(script, out, binDir, version string, preview bool) error {
 	numeric := "0.0.0"
 	if m := releaseVersion.FindStringSubmatch(version); m != nil {
 		numeric = m[1] + "." + m[2] + "." + m[3]
+		if m[4] != "" {
+			numeric += "." + m[4]
+		}
 	}
 	if strings.ContainsAny(version, "\" \t") {
 		return fmt.Errorf("odd version %q", version)

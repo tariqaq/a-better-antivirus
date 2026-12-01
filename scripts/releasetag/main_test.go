@@ -6,7 +6,7 @@ import (
 )
 
 func TestKind(t *testing.T) {
-	for tag, want := range map[string]string{"v0.11.0": "stable", "v0.11.0-beta.1": "beta", "v1.0.0-beta.12": "beta"} {
+	for tag, want := range map[string]string{"v0.11.0": "stable", "v0.11.0-fork.1": "stable", "v0.11.0-beta.1": "beta", "v1.0.0-beta.12": "beta"} {
 		if got, err := Kind(tag); err != nil || got != want {
 			t.Errorf("Kind(%q) = %q, %v", tag, got, err)
 		}
@@ -21,11 +21,13 @@ func TestKind(t *testing.T) {
 }
 
 func TestPrevious(t *testing.T) {
-	tags := []string{"v0.10.1", "v0.10.2", "v0.11.0-beta.1", "v0.11.0-beta.2", "v0.11.0-rc1", "v0.10.10-beta.1", "v0.9.0"}
+	tags := []string{"v0.10.1", "v0.10.2", "v0.11.0-beta.1", "v0.11.0-beta.2", "v0.11.0-rc1", "v0.10.10-beta.1", "v0.9.0", "v0.11.0", "v0.11.0-fork.1"}
 	cases := map[string]string{
 		"v0.11.0-beta.3": "v0.11.0-beta.2", // a beta: from the beta before it
 		"v0.11.0-beta.1": "v0.10.10-beta.1",
 		"v0.11.0":        "v0.10.2", // a release: from the release before it
+		"v0.11.0-fork.1": "v0.11.0",
+		"v0.11.0-fork.2": "v0.11.0-fork.1",
 		"v0.10.2":        "v0.10.1",
 		"v0.9.0":         "",
 	}
@@ -74,6 +76,8 @@ func TestPublished(t *testing.T) {
 		{"v0.11.0-beta.1", ghRelease{Tag: "v0.11.0-beta.1", Prerelease: true}, ghRelease{Tag: "v0.11.0-beta.1", Prerelease: true}, "Latest"},
 		{"v0.11.0-beta.1", ghRelease{Tag: "v0.11.0-beta.1", Prerelease: true, Draft: true}, stable, "draft"},
 		{"v0.11.0", ghRelease{Tag: "v0.11.0"}, ghRelease{Tag: "v0.11.0"}, ""},
+		{"v0.11.0-fork.1", ghRelease{Tag: "v0.11.0-fork.1"}, ghRelease{Tag: "v0.11.0-fork.1"}, ""},
+		{"v0.11.0-fork.1", ghRelease{Tag: "v0.11.0-fork.1", Prerelease: true}, stable, "marked as a pre-release"},
 		{"v0.11.0", ghRelease{Tag: "v0.11.0"}, ghRelease{Tag: "v0.11.1"}, ""}, // a re-run after a newer release
 		{"v0.11.0", ghRelease{Tag: "v0.11.0", Prerelease: true}, stable, "marked as a pre-release"},
 		{"v0.11.0", ghRelease{Tag: "v0.11.0"}, stable, "older"},

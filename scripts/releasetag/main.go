@@ -54,7 +54,7 @@ func main() {
 func Kind(tag string) (string, error) {
 	v, ok := update.ParseVersion(tag)
 	if !ok || !strings.HasPrefix(tag, "v") || strings.TrimSpace(tag) != tag {
-		return "", fmt.Errorf("%q is not a release tag: use vX.Y.Z for a release or vX.Y.Z-beta.N for a beta (docs/beta.md)", tag)
+		return "", fmt.Errorf("%q is not a release tag: use vX.Y.Z, vX.Y.Z-fork.N, or vX.Y.Z-beta.N (docs/beta.md)", tag)
 	}
 	if v.Beta > 0 {
 		return update.Beta, nil

@@ -1,7 +1,7 @@
 #!/bin/sh
 # A Better Antivirus installer for Linux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/vulnix0x4/a-better-antivirus/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/tariqaq/a-better-antivirus/main/install.sh | sh
 #
 # Downloads the latest release for this machine, checks that the release's
 # SHA256SUMS-linux.txt carries a valid signature from ABA's release key (the
@@ -21,9 +21,9 @@
 
 set -eu
 
-REPO=vulnix0x4/a-better-antivirus
+REPO=tariqaq/a-better-antivirus
 RELEASE_KEY='-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEAVLEZ7MWwcu4LFSYPzA71J9M0WWbqQryOGki0GSvuihU=
+MCowBQYDK2VwAyEARCxJWogwcIEe3Tk0jyWY13TUwc0U2ReZ81goyQ1ozjY=
 -----END PUBLIC KEY-----'
 
 if [ -t 1 ]; then G=$(printf '\033[32m'); R=$(printf '\033[31m'); D=$(printf '\033[2m'); N=$(printf '\033[0m'); else G=; R=; D=; N=; fi
